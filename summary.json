@@ -1,0 +1,51 @@
+{
+  "accepted_illustrations": 26,
+  "actual_wall_min": 46.6,
+  "completed_before_interruption": [
+    "k01",
+    "k02",
+    "k03",
+    "k04",
+    "k05"
+  ],
+  "completed_records": 200,
+  "generated_on_resume": [
+    "k06",
+    "k07",
+    "k08",
+    "k09",
+    "k10",
+    "k11",
+    "k12",
+    "k13",
+    "k14",
+    "k15",
+    "k16",
+    "k17",
+    "k18",
+    "k19",
+    "k20",
+    "k21",
+    "k22",
+    "k23",
+    "k24",
+    "k25"
+  ],
+  "job_ids": [
+    "aijob-e00j7vrf34treppssb",
+    "aijob-e00rv3d1fke7b2bc8y",
+    "aijob-e00e856ktwvxy9gxt9",
+    "aijob-e00dqqb2fmxhhfrwtr",
+    "aijob-e00aq37k7r71typ2rw",
+    "aijob-e00tp2xwnbceec2yys",
+    "aijob-e00pkgv16j4rf84vfx",
+    "aijob-e00hncqkxdd60w720g",
+    "aijob-e00bz9r92zn4mh8mth"
+  ],
+  "outcome": "completed: 200/200 orders have a picture. Live judge calls failed (HTTP 400), so the 30% acceptance floor was not enforced during the run; a later re-review found 26/200 PASS (13%), below that floor.",
+  "peak_parallel_jobs": 2,
+  "records": 200,
+  "regenerated_count": 0,
+  "reviewed_illustrations": 200,
+  "total_cost_usd": 2.3135
+}
