@@ -160,8 +160,15 @@ def judge_usd(reviews: dict[str, dict]) -> float:
     return sum(JUDGE_PRICE.cost(r.get("tokens_in", 0), r.get("tokens_out", 0)) for r in reviews.values())
 
 
+def saved(reviews: dict[str, dict]) -> int:
+    """Distinct orders with a complete, decodable PNG."""
+    return sum(r["verdict"] not in {"MISSING", "INVALID"} for r in reviews.values())
+
+
 def counts(reviews: dict[str, dict]) -> tuple[int, int]:
-    reviewed = sum(r["verdict"] not in {"MISSING", "INVALID"} for r in reviews.values())
+    reviewed = sum(
+        r["verdict"] not in {"MISSING", "INVALID", "JUDGE_ERROR"} for r in reviews.values()
+    )
     accepted = sum(r["verdict"] == "PASS" for r in reviews.values())
     return reviewed, accepted
 
@@ -171,9 +178,21 @@ async def review_group(batch, judge, label, job_id, orders, reviews) -> None:
 
     async def one(order):
         async with gate:
-            reviews[order["id"]] = await review_picture(
-                batch, label, job_id, order, judge, brief=brief_for(order)
-            )
+            error = None
+            for _ in range(3):  # the judge API sometimes rejects a request (HTTP 400): retry
+                try:
+                    reviews[order["id"]] = await review_picture(
+                        batch, label, job_id, order, judge, brief=brief_for(order)
+                    )
+                    return
+                except Exception as exc:  # noqa: BLE001
+                    error = exc
+            # Keep going: the picture is saved but has no verdict. It counts as not accepted.
+            print(f"Judge failed 3 times on {order['id']}: {type(error).__name__}", flush=True)
+            reviews[order["id"]] = {
+                "id": order["id"], "job_id": job_id, "verdict": "JUDGE_ERROR",
+                "reasons": [str(error)[:300]], "tokens_in": 0, "tokens_out": 0,
+            }
 
     await asyncio.gather(*(one(o) for o in orders))
     reviewed, accepted = counts(reviews)
@@ -333,7 +352,7 @@ async def main() -> None:
     proof = state.get("resume_proof", {})
     first = min(datetime.fromisoformat(t["created"]) for t in state["timings"].values())
     wall = (finished - first).total_seconds() / 60
-    completed = reviewed  # distinct orders with a complete, decodable 512x512 PNG
+    completed = saved(reviews)  # distinct orders with a complete, decodable PNG
     outcome = (
         f"completed: {completed}/200 orders have a picture"
         if not state.get("stopped")
